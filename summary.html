@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summary</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 25px 20px;
+      background-color: #cce0ff; /* light blue background */
+      color: #002b75; /* dark blue text */
+      user-select: none;
+      padding-top: 100px;
+      animation: fadeInBody 1s ease-in-out;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      color: #002b75; /* dark blue */
+      font-weight: 700;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .summary-item {
+      font-size: 1.2em;
+      margin: 14px 0;
+      padding: 12px 18px;
+      background-color: #8bb1ff; /* medium blue background */
+      border-left: 5px solid #002b75; /* dark blue border */
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 43, 117, 0.15); /* subtle dark blue shadow */
+      color: white;
+      opacity: 0;
+      transform: translateX(-30px);
+      animation: slideIn 0.5s ease forwards;
+    }
+
+    strong {
+      color: #cce0ff; /* lighter blue for strong text */
+    }
+
+    .top-bar {
+      width: 100%;
+      background-color: #002b75; /* dark blue top bar */
+      color: #cce0ff; /* light blue text */
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 999;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      box-sizing: border-box;
+      animation: topBarFade 0.8s ease-in-out;
+    }
+
+    .top-bar .logo {
+      font-size: 20px;
+      font-weight: bold;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      max-width: 50%;
+      gap: 10px;
+    }
+
+    .user-circle {
+      flex-shrink: 0;
+      background-color: #8bb1ff; /* medium blue */
+      color: #002b75; /* dark blue */
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      user-select: none;
+    }
+
+    .username-wrap {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+      user-select: none;
+    }
+
+    #usernameDisplay {
+      font-size: 16px;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #cce0ff; /* light blue */
+      user-select: none;
+    }
+
+    /* Animations */
+    @keyframes fadeInBody {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes topBarFade {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="logo">Summary</div>
+    <div class="user-info">
+      <div class="user-circle" id="userInitial">U</div>
+      <div class="username-wrap">
+        <span id="usernameDisplay">Hi, User</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Heading -->
+  <h1>Student Academic Tracker - Summary</h1>
+
+  <!-- Summary Section -->
+  <div id="summaryData"></div>
+
+  <script>
+    function loadSummary() {
+      const summaryDiv = document.getElementById('summaryData');
+      summaryDiv.innerHTML = '';
+
+      const profile = JSON.parse(localStorage.getItem('profileData') || '{}');
+      const name = profile.name || 'N/A';
+      const roll = profile.roll || 'N/A';
+      const branch = profile.branch || 'N/A';
+
+      const items = [
+        `<strong>Name:</strong> ${name}`,
+        `<strong>Roll Number:</strong> ${roll}`,
+        `<strong>Branch:</strong> ${branch}`
+      ];
+
+      const attendanceRaw = localStorage.getItem('attendanceData');
+      let attendanceAverage = 'N/A';
+      if (attendanceRaw) {
+        const attendanceObj = JSON.parse(attendanceRaw);
+        if (attendanceObj.data && attendanceObj.data.length) {
+          const totalLectures = attendanceObj.data.reduce((acc, cur) => acc + (cur.total || 0), 0);
+          const attendedLectures = attendanceObj.data.reduce((acc, cur) => acc + (cur.attended || 0), 0);
+          attendanceAverage = totalLectures > 0 ? ((attendedLectures / totalLectures) * 100).toFixed(2) + '%' : 'N/A';
+        }
+      }
+      items.push(`<strong>Total Attendance Average:</strong> ${attendanceAverage}`);
+
+      const cgpaRaw = localStorage.getItem('sgpaData');
+      let cgpa = 'N/A';
+      if (cgpaRaw) {
+        const cgpaObj = JSON.parse(cgpaRaw);
+        if (cgpaObj.cgpa) cgpa = cgpaObj.cgpa;
+      }
+      items.push(`<strong>CGPA:</strong> ${cgpa}`);
+
+      // Append items with staggered animation delay
+      items.forEach((html, index) => {
+        const div = document.createElement('div');
+        div.className = 'summary-item';
+        div.style.animationDelay = `${index * 0.2}s`;
+        div.innerHTML = html;
+        summaryDiv.appendChild(div);
+      });
+    }
+
+    window.onload = function () {
+      loadSummary();
+
+      const profile = JSON.parse(localStorage.getItem('profileData') || '{}');
+      const name = profile.name || 'User';
+      const firstLetter = name.charAt(0).toUpperCase();
+
+      document.getElementById('usernameDisplay').textContent = ` ${name}`;
+      document.getElementById('userInitial').textContent = firstLetter;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Profile</title>
+  <style>
+    /* Reset box-sizing */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e6ecff 0%, #c2d1ff 100%);
+      color: #001f4d;
+      margin: 0;
+      padding-top: 80px; /* space for fixed topbar */
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Animate top bar sliding down */
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    /* Animate wrapper fade-in */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Wrapper with soft shadow and card style */
+    .wrapper {
+      max-width: 480px;
+      width: 90%;
+      background: #001f4d;
+      border-radius: 16px;
+      box-shadow:
+        0 4px 8px rgba(0, 31, 77, 0.2),
+        0 10px 20px rgba(0, 31, 77, 0.2);
+      padding: 36px 32px 48px;
+      transition: box-shadow 0.3s ease;
+      animation: fadeIn 0.8s ease forwards;
+      opacity: 0; /* start hidden before fadeIn */
+      color: #cce0ff;
+    }
+
+    .wrapper:hover {
+      box-shadow:
+        0 6px 12px rgba(0, 31, 77, 0.3),
+        0 14px 28px rgba(0, 31, 77, 0.3);
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: #001f4d;
+      color: #cce0ff;
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      font-weight: 700;
+      font-size: 1.25rem;
+      z-index: 9999;
+      user-select: none;
+      animation: slideDown 0.5s ease forwards;
+      opacity: 0; /* start hidden before slideDown */
+    }
+
+    .topbar .logo {
+      letter-spacing: 0.05em;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 50%;
+      overflow: hidden;
+    }
+
+    .user-circle {
+      background: #cce0ff;
+      color: #001f4d;
+      font-weight: 700;
+      font-size: 1.1rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 6px rgba(0, 31, 77, 0.5);
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    /* Scale up user circle on hover */
+    .user-info:hover .user-circle {
+      transform: scale(1.15);
+    }
+
+    .username {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.3s ease;
+    }
+
+    .user-info:hover .username {
+      color: #cce0ff;
+    }
+
+    /* Content heading */
+    h1 {
+      text-align: center;
+      color: #cce0ff;
+      margin-bottom: 32px;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 0.3s;
+    }
+
+    /* Labels */
+    label {
+      display: block;
+      margin-top: 24px;
+      font-weight: 600;
+      color: #cce0ff;
+      font-size: 1.1rem;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 0.4s;
+    }
+
+    /* Inputs */
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin-top: 8px;
+      border: 2px solid #cce0ff;
+      border-radius: 10px;
+      background-color: #001f4d;
+      color: #cce0ff;
+      font-size: 1.1rem;
+      transition: border-color 0.3s ease, transform 0.3s ease;
+      font-family: inherit;
+      outline-offset: 3px;
+      outline-color: transparent;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 0.5s;
+    }
+    
+    input::placeholder {
+      color: #a3bffa;
+    }
+
+    /* Scale input on focus */
+    input:focus {
+      border-color: #7f99ff;
+      outline-color: #7f99ff44;
+      background-color: #002b75;
+      transform: scale(1.03);
+    }
+
+    /* Button */
+    button {
+      margin-top: 38px;
+      padding: 14px 0;
+      width: 100%;
+      background-color: #cce0ff;
+      color: #002b75;
+      font-weight: 700;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0, 31, 77, 0.5);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s ease;
+      user-select: none;
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 0.6s;
+    }
+
+    /* Hover and focus scale button */
+    button:hover,
+    button:focus {
+      background-color: #334b99;
+      box-shadow: 0 8px 22px rgba(51, 75, 153, 0.6);
+      outline: none;
+      transform: scale(1.05);
+    }
+
+    @media (max-width: 480px) {
+      .wrapper {
+        width: 95%;
+        padding: 28px 24px 40px;
+      }
+
+      .topbar {
+        padding: 12px 16px;
+        font-size: 1.1rem;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      label {
+        font-size: 1rem;
+      }
+
+      input {
+        font-size: 1rem;
+      }
+
+      button {
+        font-size: 1.1rem;
+        padding: 12px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic Top Bar -->
+  <div id="topBarContainer"></div>
+
+  <div class="wrapper">
+    <div class="content">
+      <h1>Enter Profile Info</h1>
+
+      <label for="name">Name:</label>
+      <input id="name" type="text" placeholder="Your name" />
+
+      <label for="roll">Roll Number:</label>
+      <input id="roll" type="text" placeholder="Your roll number" />
+
+      <label for="branch">Branch:</label>
+      <input id="branch" type="text" placeholder="Your branch" />
+
+      <button onclick="saveProfile()">Save & Next</button>
+    </div>
+  </div>
+
+  <script>
+    function renderTopBar(name) {
+      const initial = name ? name.charAt(0).toUpperCase() : '';
+      const topBarHTML = `
+        <div class="topbar">
+          <div class="logo">Student Tracker</div>
+          <div class="user-info">
+            ${initial ? `<div class="user-circle">${initial}</div>` : ''}
+            <div class="username">${name || 'Not logged in'}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('topBarContainer').innerHTML = topBarHTML;
+    }
+
+    window.onload = () => {
+      const saved = localStorage.getItem('profileData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById('name').value = data.name || '';
+        document.getElementById('roll').value = data.roll || '';
+        document.getElementById('branch').value = data.branch || '';
+        renderTopBar(data.name);
+      } else {
+        renderTopBar('');
+      }
+    };
+
+    function saveProfile() {
+      const name = document.getElementById('name').value.trim();
+      const roll = document.getElementById('roll').value.trim();
+      const branch = document.getElementById('branch').value.trim();
+
+      if (!name || !roll || !branch) {
+        alert("Please fill all fields.");
+        return;
+      }
+
+      const profileData = { name, roll, branch };
+      localStorage.setItem('profileData', JSON.stringify(profileData));
+      alert("Profile saved!");
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

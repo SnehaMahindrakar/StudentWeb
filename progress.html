@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CGPA Progress</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 40px 20px;
+      background-color: #cce0ff;  /* soft blue background */
+      color: #002b75;  /* deep blue text */
+      text-align: center;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    h2 {
+      color: #002b75;  /* deep blue */
+      margin-bottom: 20px;
+    }
+    .chart-container {
+      background-color: #8bb1ff;  /* medium blue */
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 43, 117, 0.2); /* darker blue shadow */
+      max-width: 720px;
+      width: 100%;
+      margin: auto;
+    }
+    canvas {
+      max-width: 100%;
+    }
+    .action-buttons {
+      margin-top: 30px;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      justify-content: center;
+    }
+    .summary-btn {
+      padding: 12px 24px;
+      background-color: #002b75; /* darkest blue */
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      min-width: 180px;
+    }
+    .summary-btn:hover {
+      background-color: #0042b8;  /* medium blue on hover */
+      color: white;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <h2>CGPA Progress Chart</h2>
+  <div class="chart-container">
+    <canvas id="progressChart"></canvas>
+  </div>
+
+  <div class="action-buttons">
+    <button class="summary-btn" onclick="goToSummary()">Go to Summary</button>
+  </div>
+
+  <script>
+    function goToSummary() {
+      window.location.href = 'summary.html';
+    }
+
+    const data = JSON.parse(localStorage.getItem('sgpaData'));
+    if (data && data.entries) {
+      const labels = data.entries.map(e => e.semester);
+      const sgpas = data.entries.map(e => e.sgpa);
+
+      const ctx = document.getElementById('progressChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'SGPA per Semester',
+            data: sgpas,
+            fill: false,
+            borderColor: '#002b75',  // darkest blue line
+            backgroundColor: '#8bb1ff', // medium blue fill for points
+            tension: 0.2,
+            pointBackgroundColor: '#8bb1ff',
+            pointBorderColor: '#002b75',
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true, position: 'top', labels: { color: '#002b75' } },
+            tooltip: {
+              backgroundColor: '#002b75',
+              titleColor: '#cce0ff',
+              bodyColor: '#cce0ff',
+              padding: 10
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 10,
+              ticks: { color: '#002b75', stepSize: 1 },
+              grid: { color: '#cce0ff' }
+            },
+            x: {
+              ticks: { color: '#002b75' },
+              grid: { color: '#cce0ff' }
+            }
+          }
+        }
+      });
+    } else {
+      document.getElementById('progressChart').remove();
+      document.querySelector('.chart-container').innerHTML = '<p style="color:#002b75; font-weight:600;">No CGPA data available. Calculate first!</p>';
+    }
+  </script>
+</body>
+</html>

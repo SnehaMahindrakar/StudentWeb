@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Academic Tracker</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #e6f0ff; /* very light blue */
+      color: #0d1f40; /* dark navy blue */
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #001f4d; /* navy blue */
+      color: #cce0ff; /* very light blue */
+      padding: 12px 30px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      user-select: none;
+
+      animation: slideDownFade 0.6s ease forwards;
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    @keyframes slideDownFade {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .navbar h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.8em;
+      user-select: none;
+    }
+
+    .profile-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      font-size: 1em;
+
+      padding: 6px 15px;
+      border-radius: 20px;
+
+      animation: fadeSlideIn 0.8s ease forwards;
+      opacity: 0;
+      transform: translateY(-10px);
+      animation-delay: 0.4s;
+
+      color: #dbe9ff; /* very light blue text */
+    }
+
+    @keyframes fadeSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .user-circle {
+      background-color: #6699ff; /* bright lighter blue */
+      color: #001f4d; /* navy blue text */
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      user-select: none;
+
+      animation: popIn 0.6s ease forwards;
+      opacity: 0;
+      transform: scale(0.7);
+      animation-delay: 0.5s;
+    }
+
+    @keyframes popIn {
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .dashboard {
+      max-width: 960px;
+      margin: 40px auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      padding: 0 20px;
+    }
+
+   .card {
+  background-color: #001f4d; /* navy blue */
+  color: #cce0ff; /* light blue text for contrast */
+  border-radius: 10px;
+  padding: 30px 25px;
+  text-decoration: none;
+  box-shadow: 0 4px 8px rgba(0, 31, 77, 0.5);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  user-select: none;
+
+  opacity: 0;
+  transform: translateY(20px);
+  animation-fill-mode: forwards;
+
+  flex: 1 1 280px;
+  max-width: 320px;
+  min-width: 280px;
+  box-sizing: border-box;
+}
+
+.card:hover {
+  transform: translateY(-5px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0, 31, 77, 0.8);
+}
+
+.card h3 {
+  margin-top: 0;
+  font-size: 1.4em;
+  color: #cce0ff; /* lighter text */
+}
+
+.card p {
+  margin-bottom: 0;
+  color: #a3bffa; /* lighter blue for paragraph */
+  font-size: 1.1em;
+}
+
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <h1>Student Academic Tracker</h1>
+    <div class="profile-info" id="profileHeader">
+      <div class="user-circle" id="userInitial">G</div>
+      <span id="profileName">Welcome, Guest</span>
+    </div>
+  </nav>
+
+  <div class="dashboard" id="dashboard">
+    <a class="card" href="profile.html">
+      <h3>👤 Profile</h3>
+      <p>Enter your name, roll no & branch</p>
+    </a>
+    <a class="card" href="marks.html">
+      <h3>📝 Marks</h3>
+      <p>Input your subject-wise marks</p>
+    </a>
+    <a class="card" href="attendance.html">
+      <h3>📊 Attendance</h3>
+      <p>Track your class attendance</p>
+    </a>
+    <a class="card" href="charts.html">
+      <h3>📈 Charts</h3>
+      <p>View graphical performance</p>
+    </a>
+    <a class="card" href="sgpa.html">
+      <h3>📐 SGPA</h3>
+      <p>Calculate SGPA from grades</p>
+    </a>
+    <a class="card" href="sgpa.html">
+      <h3>📊 Progress</h3>
+      <p>Calculate progress from SGPA</p>
+    </a>
+    <a class="card" href="summary.html">
+      <h3>📋 Summary</h3>
+      <p>Overall academic summary</p>
+    </a>
+  </div>
+
+  <script>
+    const profile = JSON.parse(localStorage.getItem('profileData') || '{}');
+    const profileName = document.getElementById('profileName');
+    const userInitial = document.getElementById('userInitial');
+
+    if(profile.name) {
+      profileName.textContent = ` ${profile.name}`;
+      userInitial.textContent = profile.name.charAt(0).toUpperCase();
+    } else {
+      profileName.textContent = 'Welcome, Guest';
+      userInitial.textContent = 'G';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.card');
+      cards.forEach((card, index) => {
+        card.style.animation = `fadeUp 0.6s ease forwards`;
+        card.style.animationDelay = `${index * 0.15 + 0.7}s`;
+      });
+    });
+  </script>
+
+</body>
+</html>

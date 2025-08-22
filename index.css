@@ -1,0 +1,52 @@
+/* Cream and brown theme */
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #fdf6e3; /* Cream */
+  color: #3e2723; /* Darker text */
+}
+
+.header {
+  background-color: #5D4037; /* Dark brown */
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+}
+
+.profile-info {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  font-size: 14px;
+  color: #fff;
+}
+
+.dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  background-color: #fff8e1; /* Very light cream */
+  border: 1px solid #d7ccc8;
+  border-radius: 10px;
+  text-align: center;
+  padding: 20px;
+  margin: 15px;
+  width: 200px;
+  text-decoration: none;
+  color: #5D4037; /* Brown text */
+  box-shadow: 0 2px 5px rgba(93, 64, 55, 0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 10px rgba(93, 64, 55, 0.3);
+  background-color: #ffe0b2; /* Light orange/cream highlight */
+}

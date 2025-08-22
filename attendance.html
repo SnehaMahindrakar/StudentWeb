@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Attendance</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #cce0ff; /* changed background */
+      color: #002b75; /* changed text color */
+      margin: 0;
+    }
+
+    .header {
+      background: #002b75; /* deep navy */
+      color: #cce0ff; /* light blue text */
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      opacity: 0;
+      animation: fadeIn 1s forwards;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 1.6em;
+      text-align: left;
+      user-select: none;
+    }
+
+    .user-info {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      color: #cce0ff;
+      user-select: none;
+    }
+
+    .user-logo {
+      width: 35px;
+      height: 35px;
+      background-color: #8bb1ff; /* lighter blue */
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #002b75;
+      font-weight: bold;
+      text-transform: uppercase;
+      user-select: none;
+      box-shadow: 0 0 6px #002b75aa;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: #e6f0ff; /* very light blue */
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 43, 117, 0.15);
+      color: #002b75;
+    }
+
+    .semester-box {
+      background: #cce0ff;
+      padding: 15px;
+      border: 1px solid #8bb1ff;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      font-size: 18px;
+      opacity: 0;
+      transform: translateY(-10px);
+      animation: fadeSlideIn 0.8s forwards 0.5s;
+      color: #002b75;
+      user-select: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+
+    th, td {
+      border: 1px solid #8bb1ff;
+      padding: 10px;
+      text-align: center;
+      color: #002b75;
+    }
+
+    th {
+      background: #002b75;
+      color: #cce0ff;
+      user-select: none;
+    }
+
+    tbody tr {
+      opacity: 0;
+      transform: translateX(-20px);
+      animation: slideFadeIn 0.6s forwards;
+    }
+    /* Stagger rows with delay */
+    tbody tr:nth-child(1) { animation-delay: 0.6s; }
+    tbody tr:nth-child(2) { animation-delay: 0.75s; }
+    tbody tr:nth-child(3) { animation-delay: 0.9s; }
+    tbody tr:nth-child(4) { animation-delay: 1.05s; }
+    tbody tr:nth-child(5) { animation-delay: 1.2s; }
+    tbody tr:nth-child(6) { animation-delay: 1.35s; }
+    tbody tr:nth-child(7) { animation-delay: 1.5s; }
+    tbody tr:nth-child(8) { animation-delay: 1.65s; }
+
+    input[type="number"] {
+      padding: 8px;
+      width: 90%;
+      border: 1px solid #8bb1ff;
+      border-radius: 5px;
+      background-color: #cce0ff;
+      color: #002b75;
+      font-weight: 600;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #002b75;
+      color: #cce0ff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.3s ease;
+      user-select: none;
+    }
+
+    button:hover {
+      background-color: #0042b8;
+      transform: scale(1.05);
+    }
+
+    #summary {
+      margin-top: 30px;
+      display: none;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      color: #002b75;
+    }
+
+    #summary.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Summary table */
+    #summary table th, #summary table td {
+      border: 1px solid #8bb1ff;
+      padding: 10px;
+      color: #002b75;
+    }
+    #summary table th {
+      background-color: #002b75;
+      color: #cce0ff;
+      user-select: none;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 10px;
+      }
+      table th, table td {
+        font-size: 14px;
+        padding: 8px;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideFadeIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Attendance</h2>
+    <div class="user-info" id="userInfo"></div>
+  </div>
+
+  <div class="container">
+    <div class="semester-box" id="semesterDisplay">Semester: </div>
+
+    <table id="attendanceTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Subject</th>
+          <th>Total Lectures</th>
+          <th>Attended</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button onclick="saveAttendance()">Save & Show Summary</button>
+
+    <div id="summary">
+      <h3>Summary</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Subject</th>
+            <th>Total</th>
+            <th>Attended</th>
+            <th>Percentage</th>
+          </tr>
+        </thead>
+        <tbody id="summaryBody"></tbody>
+      </table>
+      <button onclick="location.href='charts.html'">Go to chart</button>
+    </div>
+  </div>
+
+  <script>
+    const marksData = JSON.parse(localStorage.getItem('marksData'));
+    const profile = JSON.parse(localStorage.getItem('profileData'));
+    const tbody = document.querySelector('#attendanceTable tbody');
+    const summaryBody = document.getElementById('summaryBody');
+
+    window.onload = () => {
+      // Display user initials
+      const initials = profile.name.trim().charAt(0).toUpperCase();
+      document.getElementById("userInfo").innerHTML = `
+        <div class="user-logo">${initials}</div>
+        <span>${profile.name}</span>
+      `;
+
+      // Show semester
+      document.getElementById("semesterDisplay").textContent = `Semester: ${marksData.semester}`;
+
+      // Generate attendance rows
+      marksData.subjects.forEach((s, i) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${s.subjectName}</td>
+            <td><input type="number" id="total${i}" min="1" required></td>
+            <td><input type="number" id="attended${i}" min="0" required></td>
+          </tr>`;
+      });
+    };
+
+    function saveAttendance() {
+      try {
+        const updatedSubjects = marksData.subjects.map((s, i) => {
+          const total = parseInt(document.getElementById(`total${i}`).value);
+          const attended = parseInt(document.getElementById(`attended${i}`).value);
+
+          if (isNaN(total) || isNaN(attended) || total < 1 || attended < 0 || attended > total) {
+            alert(`Please enter valid attendance for "${s.subjectName}".`);
+            throw new Error("Invalid data");
+          }
+
+          return { ...s, total, attended };
+        });
+
+        // Save updated data
+        localStorage.setItem('marksData', JSON.stringify({
+          semester: marksData.semester,
+          subjects: updatedSubjects
+        }));
+
+        // Display summary
+        summaryBody.innerHTML = updatedSubjects.map((s, i) => {
+          const percent = ((s.attended / s.total) * 100).toFixed(1);
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${s.subjectName}</td>
+              <td>${s.total}</td>
+              <td>${s.attended}</td>
+              <td>${percent}%</td>
+            </tr>`;
+        }).join('');
+
+        const summary = document.getElementById("summary");
+        summary.classList.add('show');
+        summary.scrollIntoView({ behavior: 'smooth' });
+
+      } catch (err) {
+        // Error handled via alert, nothing more needed here
+      }
+    }
+  </script>
+</body>
+</html>
